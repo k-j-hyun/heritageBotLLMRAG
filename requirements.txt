@@ -1,0 +1,10 @@
+gunicorn==21.2.0
+Flask
+python-dotenv
+langchain
+langchain-community
+langchain-openai
+langchain-upstage
+langchain-pinecone
+pinecone-client
+openai

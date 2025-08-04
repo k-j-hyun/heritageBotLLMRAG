@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>문화유산 Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f5f5;
+            height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #e8e8e8;
+            border-right: 1px solid #d0d0d0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #d0d0d0;
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .sidebar-controls {
+            padding: 15px 20px;
+            border-bottom: 1px solid #d0d0d0;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 8px 12px;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .control-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid #d0d0d0;
+            cursor: pointer;
+            background: #fff;
+            margin: 0 10px 5px 10px;
+            border-radius: 8px;
+        }
+
+        .chat-item:hover {
+            background: #f8f8f8;
+        }
+
+        .chat-item.active {
+            background: #007AFF;
+            color: white;
+        }
+
+        .chat-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .chat-info {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .chat-item.active .chat-info {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .chat-header {
+            padding: 15px 25px;
+            border-bottom: 1px solid #e0e0e0;
+            background: white;
+        }
+
+        .chat-header-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .chat-header-subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 25px;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            gap: 8px;
+        }
+
+        .message-sender {
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .message-content {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .user-message .message-content {
+            background: #007AFF;
+            color: white;
+            border-color: #007AFF;
+        }
+
+        .system-message {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .system-message .message-content {
+            background: #f0f0f0;
+            border-color: #ddd;
+            color: #666;
+            font-style: italic;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 25px;
+            color: #666;
+            font-size: 13px;
+            font-style: italic;
+            background: #f8f8f8;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-area {
+            padding: 15px 25px;
+            border-top: 1px solid #e0e0e0;
+            background: white;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            background: #f8f8f8;
+        }
+
+        #messageInput:focus {
+            border-color: #007AFF;
+            background: white;
+        }
+
+        .send-btn {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .send-btn:hover {
+            background: #0056CC;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .chat-messages {
+                padding: 15px 20px;
+            }
+            
+            .input-area {
+                padding: 15px 20px;
+            }
+            
+            .chat-header {
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">문화유산 Chat</div>
+            <div class="sidebar-subtitle">한국 문화유산 전문 상담</div>
+        </div>
+        
+        <div class="sidebar-controls">
+            <div class="control-row">
+                <button class="control-btn" onclick="downloadChat('md')">MD 다운로드</button>
+                <button class="control-btn" onclick="downloadChat('txt')">TXT 다운로드</button>
+            </div>
+            <div class="control-row">
+                <button class="control-btn" onclick="clearChat()">대화 초기화</button>
+            </div>
+        </div>
+
+        <div class="chat-list">
+            <div class="chat-item active">
+                <div class="chat-title">한국 문화유산 상담</div>
+                <div class="chat-info" id="messageCount">0 messages</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="chat-header">
+            <div class="chat-header-title">한국 문화유산 전문 상담</div>
+            <div class="chat-header-subtitle">궁금한 문화유산에 대해 질문해보세요</div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <div class="message-content">
+                    안녕하세요! 한국 문화유산에 대해 무엇이든 물어보세요.
+                </div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            문화유산 해설사가 답변을 준비중입니다...
+        </div>
+
+        <div class="input-area">
+            <div class="input-container">
+                <input type="text" id="messageInput" placeholder="문화유산에 대해 궁금한 것을 물어보세요..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isTyping = false;
+        let messageCount = 0;
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !isTyping) {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message || isTyping) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+            setTyping(true);
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    addMessage(data.response, 'bot', data.timestamp);
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+            } catch (error) {
+                addMessage('죄송합니다. 오류가 발생했습니다: ' + error.message, 'bot');
+            } finally {
+                setTyping(false);
+            }
+        }
+
+        function addMessage(text, sender, timestamp = null) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+
+            const currentTime = timestamp || new Date().toLocaleString('ko-KR');
+            const senderName = sender === 'user' ? '사용자' : '한국 문화 지키미 봇';
+
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <span class="message-sender">${senderName}</span>
+                    <span class="message-time">${currentTime}</span>
+                </div>
+                <div class="message-content">
+                    ${text.replace(/\n/g, '<br>')}
+                </div>
+            `;
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            messageCount++;
+            updateMessageCount();
+        }
+
+        function updateMessageCount() {
+            document.getElementById('messageCount').textContent = `${messageCount} messages`;
+        }
+
+        function setTyping(typing) {
+            isTyping = typing;
+            const sendBtn = document.getElementById('sendBtn');
+            const typingIndicator = document.getElementById('typingIndicator');
+            
+            sendBtn.disabled = typing;
+            sendBtn.textContent = typing ? 'Sending...' : 'Send';
+            typingIndicator.style.display = typing ? 'block' : 'none';
+            
+            if (typing) {
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        async function downloadChat(format) {
+            try {
+                const response = await fetch(`/download/${format}`);
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = response.headers.get('Content-Disposition').split('filename=')[1].replace(/"/g, '');
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    const data = await response.json();
+                    alert(data.error || '다운로드 중 오류가 발생했습니다.');
+                }
+            } catch (error) {
+                alert('다운로드 중 오류가 발생했습니다: ' + error.message);
+            }
+        }
+
+        async function clearChat() {
+            if (!confirm('모든 대화 내용을 삭제하시겠습니까?')) return;
+
+            try {
+                const response = await fetch('/clear', { method: 'POST' });
+                
+                if (response.ok) {
+                    const chatMessages = document.getElementById('chatMessages');
+                    chatMessages.innerHTML = `
+                        <div class="welcome-message">
+                            <div class="message-content">
+                                안녕하세요! 한국 문화유산에 대해 무엇이든 물어보세요.
+                            </div>
+                        </div>
+                    `;
+                    messageCount = 0;
+                    updateMessageCount();
+                } else {
+                    throw new Error('Failed to clear conversations');
+                }
+            } catch (error) {
+                alert('대화 초기화 중 오류가 발생했습니다: ' + error.message);
+            }
+        }
+    </script>
+
+    <footer style="background: #f8f8f8; border-top: 1px solid #e0e0e0; padding: 15px 25px; font-size: 12px; color: #666; text-align: center;">
+        <div style="margin-bottom: 8px;">
+            <span>tips : 사진 링크 알려줘, 삼성역 근처 가볼만한 곳</span><br>
+            <span>tips : 동구릉에 대한 퀴즈 만들어줘</span><br>           
+            <span>tips : 과거에 나는 뭐였을까?</span><br>           
+            <span>tips : 동구릉에 관한 재미있는 이야기 해줘</span><br><br><br>           
+            <span>참조: <a href="https://www.khs.go.kr/" target="_blank" style="color: #007AFF; text-decoration: none;">국가유산청</a></span> | 
+            <span>데이터: 국가유산청 문화재 정보 openAPI 사용</span>
+        </div>
+        <div style="margin-bottom: 5px;">
+            관련 문의: <a href="mailto:spellrain@naver.com" style="color: #007AFF; text-decoration: none;">spellrain@naver.com</a>
+        </div>
+        <div>
+            © 2025 k-j-hyun
+        </div>
+    </footer>
+</body>
+</html>
